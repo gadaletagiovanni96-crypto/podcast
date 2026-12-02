@@ -69,9 +69,9 @@ Non c'è nessun lucchetto sullo schermo, così i ragazzi non lo toccano.
 1. Premono il grande pulsante giallo **REGISTRA** → conto alla rovescia 3‑2‑1 con bip.
 2. Durante la registrazione: **Pausa / Riprendi** e **Ho finito**.
 3. Riascoltano il podcast; se non piace possono **Rifarlo da capo**.
-4. Scrivono **i nomi dei componenti** (obbligatorio, almeno uno) e un titolo facoltativo.
+4. Scrivono **il nome della squadra** (obbligatorio) e un titolo facoltativo.
 5. **Salva** → il file va in *Download* con un nome tipo
-   `Podcast_2026-11-20_15-30-12_La-nostra-estate_Mario_Anna.wav`.
+   `Podcast_2026-11-20_15-30-12_I-Leoni_La-nostra-estate.wav`.
 6. Schermata di festa e, dopo 10 secondi, lo studio torna pronto per il gruppo successivo.
 
 ## Funzioni aggiuntive

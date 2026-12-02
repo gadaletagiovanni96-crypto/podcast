@@ -350,7 +350,7 @@
   <section class="screen" id="sRevisione">
     <div class="card">
       <h3>🎧 Ottimo lavoro! Riascoltate il vostro podcast</h3>
-      <p class="desc">Se vi piace, scrivete i vostri nomi e premete <b>Salva</b>. Se non vi convince, potete rifarlo.</p>
+      <p class="desc">Se vi piace, scrivete il nome della vostra squadra e premete <b>Salva</b>. Se non vi convince, potete rifarlo.</p>
       <div class="player">
         <button class="play-btn" id="btnPlay"><svg viewBox="0 0 24 24" fill="#061a3a" id="icoPlay"><path d="M8 5v14l11-7z"/></svg></button>
         <div class="play-bar" id="playBar"><div id="playProg"></div></div>
@@ -358,9 +358,8 @@
       </div>
       <label class="lbl">Titolo del podcast <small>(facoltativo)</small></label>
       <input class="campo" id="inTitolo" maxlength="60" placeholder="Es. La nostra estate insieme" style="margin-bottom:20px" autocomplete="off">
-      <label class="lbl">Nomi dei componenti del gruppo <small>(almeno uno)</small></label>
-      <div class="nomi" id="listaNomi"></div>
-      <button class="aggiungi" id="btnAggiungiNome">+ Aggiungi un altro nome</button>
+      <label class="lbl">Nome della squadra <small>(obbligatorio)</small></label>
+      <input class="campo" id="inSquadra" maxlength="40" placeholder="Es. I Leoni" autocomplete="off">
       <div class="errore" id="errNomi"></div>
       <div class="riga-azioni">
         <button class="btn btn-vetro btn-piccolo" id="btnRifai">↺ Rifai da capo</button>
@@ -835,24 +834,13 @@
     $("playProg").style.width = "0";
     $("playTime").textContent = "00:00 / " + fmt(tempoAccumulato);
     $("inTitolo").value = "";
-    $("listaNomi").innerHTML = ""; aggiungiNome(); aggiungiNome();
+    $("inSquadra").value = "";
     $("errNomi").textContent = "";
     vai("sRevisione");
   }
 
-  function aggiungiNome(valore = "") {
-    const lista = $("listaNomi");
-    if (lista.children.length >= 12) { toast("Massimo 12 nomi"); return; }
-    const riga = document.createElement("div"); riga.className = "nome-riga";
-    const n = lista.children.length + 1;
-    riga.innerHTML = `<input class="campo" maxlength="30" placeholder="Nome ${n}" autocomplete="off"><button title="Rimuovi">×</button>`;
-    riga.querySelector("input").value = valore;
-    riga.querySelector("input").addEventListener("input", () => $("errNomi").textContent = "");
-    riga.querySelector("button").onclick = () => { if (lista.children.length > 1) riga.remove(); else riga.querySelector("input").value = ""; };
-    lista.appendChild(riga);
-    return riga.querySelector("input");
-  }
-  $("btnAggiungiNome").onclick = () => { const i = aggiungiNome(); i && i.focus(); };
+  $("inSquadra").addEventListener("input", () => $("errNomi").textContent = "");
+  $("inSquadra").addEventListener("keydown", e => { if (e.key === "Enter") $("btnSalva").click(); });
 
   $("btnPlay").onclick = () => { if (audio.paused) audio.play(); else audio.pause(); };
   audio.addEventListener("play", () => $("icoPlay").innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>');
@@ -913,10 +901,10 @@
   }
 
   $("btnSalva").onclick = async () => {
-    const nomi = [...$("listaNomi").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
-    if (!nomi.length) {
-      $("errNomi").textContent = "✋ Scrivete almeno un nome prima di salvare!";
-      const primo = $("listaNomi").querySelector("input"); primo && primo.focus();
+    const squadra = $("inSquadra").value.trim();
+    if (!squadra) {
+      $("errNomi").textContent = "✋ Scrivete il nome della squadra prima di salvare!";
+      $("inSquadra").focus();
       return;
     }
     if (!blobFinale) return;
@@ -925,28 +913,27 @@
     const d = new Date();
     const stamp = oggiStr() + "_" + String(d.getHours()).padStart(2,"0") + "-" + String(d.getMinutes()).padStart(2,"0") + "-" + String(d.getSeconds()).padStart(2,"0");
     const titolo = $("inTitolo").value.trim();
-    const parteNomi = nomi.map(pulisci).filter(Boolean).join("_").slice(0, 120) || "gruppo";
+    const parteSquadra = pulisci(squadra) || "squadra";
     const parteTitolo = titolo ? "_" + pulisci(titolo) : "";
     let blob = blobFinale, est = estensioneDa(mimeUsato);
     if (cfg.formato === "wav") {
       try { blob = await inWav(blobFinale); est = "wav"; }
       catch (e) { console.warn("Conversione WAV non riuscita, salvo l'originale", e); }
     }
-    const nomeFile = `Podcast_${stamp}${parteTitolo}_${parteNomi}.${est}`;
+    const nomeFile = `Podcast_${stamp}_${parteSquadra}${parteTitolo}.${est}`;
     scarica(blob, nomeFile);
-    storico.unshift({ data: d.toISOString().slice(0,10) === oggiStr() ? oggiStr() + " " + d.toTimeString().slice(0,8) : d.toISOString(), nomi: nomi.join(", "), titolo, durata: fmt(tempoAccumulato), file: nomeFile });
+    storico.unshift({ data: d.toISOString().slice(0,10) === oggiStr() ? oggiStr() + " " + d.toTimeString().slice(0,8) : d.toISOString(), nomi: squadra, titolo, durata: fmt(tempoAccumulato), file: nomeFile });
     storico = storico.slice(0, 500);
     store.set("podcast_storico", storico);
     aggiornaContaOggi();
     btn.disabled = false; btn.innerHTML = testoBtn;
-    mostraSalvato(nomi, nomeFile);
+    mostraSalvato(squadra, nomeFile);
   };
   function estensioneDa(m) { return m.includes("mp4") || m.includes("aac") ? "m4a" : m.includes("ogg") ? "ogg" : "webm"; }
 
   let ritornoInt = null;
-  function mostraSalvato(nomi, file) {
-    $("txtGrazie").textContent = "Grazie " + (nomi.length > 1 ? nomi.slice(0, -1).join(", ") + " e " + nomi[nomi.length - 1] : nomi[0]) + ", siete stati bravissimi!";
-    if (nomi.length === 1) $("txtGrazie").textContent = "Grazie " + nomi[0] + ", sei stato/a bravissimo/a!";
+  function mostraSalvato(squadra, file) {
+    $("txtGrazie").textContent = "Grazie squadra «" + squadra + "», siete stati bravissimi!";
     $("txtFile").textContent = "📁 Download › " + file;
     vai("sSalvato");
     coriandoli();
@@ -1032,7 +1019,7 @@
   };
   $("btnEsportaCsv").onclick = () => {
     const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const righe = [["Data e ora", "Componenti", "Titolo", "Durata", "File"].map(esc).join(";")]
+    const righe = [["Data e ora", "Squadra", "Titolo", "Durata", "File"].map(esc).join(";")]
       .concat(storico.map(r => [r.data, r.nomi, r.titolo, r.durata, r.file].map(esc).join(";")));
     scarica(new Blob(["﻿" + righe.join("\r\n")], { type: "text/csv" }), "Registro_podcast_" + oggiStr() + ".csv");
   };
