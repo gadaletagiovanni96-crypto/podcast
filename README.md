@@ -72,7 +72,7 @@ Non c'è nessun lucchetto sullo schermo, così i ragazzi non lo toccano.
 4. Scrivono **il nome della squadra** (obbligatorio) e un titolo facoltativo.
 5. **Salva** → il file va in *Download* con un nome tipo
    `Podcast_2026-11-20_15-30-12_I-Leoni_La-nostra-estate.wav`.
-6. Schermata di festa e, dopo 10 secondi, lo studio torna pronto per il gruppo successivo.
+6. Compare la schermata **AZIONE** (il messaggio per i ragazzi) con il pulsante **Nuova registrazione** per il gruppo successivo.
 
 ## Funzioni aggiuntive
 - **Schermo intero protetto**: se qualcuno preme Esc compare una schermata che chiede di tornare allo studio; solo con la password si esce davvero.

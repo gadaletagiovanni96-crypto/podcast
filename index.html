@@ -211,6 +211,19 @@
   @keyframes pop2 { 0%{ transform: scale(0) } 70%{ transform: scale(1.12) } 100%{ transform: scale(1) } }
   .file-nome { margin-top: 18px; background: var(--vetro); border: 1px solid var(--vetro-bordo); padding: 10px 18px; border-radius: 12px; font-family: Consolas, monospace; font-size: .95rem; color: var(--giallo-chiaro); word-break: break-all; max-width: 90vw; }
   .ritorno { margin-top: 30px; color: var(--testo-soft); }
+
+  /* schermata AZIONE (dopo il salvataggio) */
+  #sSalvato { justify-content: flex-start; overflow-y: auto; padding-top: 96px; }
+  .azione { width: min(920px, 94vw); margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 18px; padding-bottom: 10px; }
+  .salvato-ok { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border-radius: 999px; background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.5); font-weight: 700; font-size: 1.05rem; animation: pop2 .5s ease; }
+  .salvato-ok .spunta { width: 26px; height: 26px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; font-size: .9rem; }
+  .azione-titolo { font-size: clamp(3.2rem, 9vw, 6rem); font-weight: 900; letter-spacing: .5rem; color: var(--giallo); line-height: 1; text-shadow: 0 10px 40px rgba(255,199,44,0.35); animation: pop2 .7s ease; }
+  .azione-testo { background: rgba(6,26,58,0.6); border: 1px solid var(--vetro-bordo); border-radius: 26px; padding: clamp(18px, 3vw, 30px) clamp(20px, 4vw, 40px); text-align: left; backdrop-filter: blur(8px); box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  .azione-testo p { font-size: clamp(1.02rem, 1.75vw, 1.3rem); line-height: 1.55; color: rgba(255,255,255,0.92); }
+  .azione-testo p + p { margin-top: 14px; }
+  .azione-testo b { color: var(--giallo-chiaro); }
+  .azione-chiusa { margin-top: 20px !important; padding: 14px 18px; border-left: 5px solid var(--giallo); background: rgba(255,199,44,0.1); border-radius: 0 14px 14px 0; font-weight: 600; }
+  .azione-chiusa em { font-style: normal; color: var(--giallo); font-weight: 800; }
   .confetto { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 30; pointer-events: none; animation: cade linear forwards; }
   @keyframes cade { to { transform: translateY(110vh) rotate(720deg); } }
 
@@ -373,12 +386,17 @@
 
   <!-- 5. Salvato -->
   <section class="screen" id="sSalvato">
-    <div class="ok-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#061a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
-    <h2 class="titolo">Podcast <em>salvato!</em></h2>
-    <p class="sotto" id="txtGrazie">Grazie ragazzi, siete stati bravissimi!</p>
-    <div class="file-nome" id="txtFile"></div>
-    <div class="ritorno">Lo studio si prepara per il prossimo gruppo tra <b id="txtRitorno">10</b> secondi…</div>
-    <div style="margin-top:22px"><button class="btn btn-blu btn-piccolo" id="btnNuovo">Nuova registrazione</button></div>
+    <div class="azione">
+      <div class="salvato-ok"><span class="spunta">✔</span><span id="txtGrazie">Podcast salvato!</span></div>
+      <h2 class="azione-titolo">AZIONE</h2>
+      <div class="azione-testo">
+        <p>Vuol dire che la fede, per noi, <b>non resta nella testa o dentro la chiesa</b>. Diventa qualcosa che si vede: a scuola, in squadra, nella chat di classe, in famiglia.</p>
+        <p>Nel vostro podcast avete detto delle idee. Alcune erano belle, altre magari un po' buttate lì. Ma un'idea detta al microfono non cambia niente. <b>Cambia qualcosa solo se qualcuno decide di farla davvero.</b></p>
+        <p>Ed è questo il punto: in AC nessuno vi chiede di essere spettatori. Non siete qui perché gli adulti organizzino delle cose per voi. Siete qui perché anche voi potete costruire qualcosa, insieme.</p>
+        <p class="azione-chiusa">Essere protagonisti non vuol dire stare al centro dell'attenzione. Vuol dire <em>smettere di aspettare che sia qualcun altro a cominciare.</em></p>
+      </div>
+      <button class="btn btn-giallo" id="btnNuovo">🎙️ Nuova registrazione</button>
+    </div>
   </section>
 </main>
 
@@ -933,13 +951,11 @@
 
   let ritornoInt = null;
   function mostraSalvato(squadra, file) {
-    $("txtGrazie").textContent = "Grazie squadra «" + squadra + "», siete stati bravissimi!";
-    $("txtFile").textContent = "📁 Download › " + file;
+    // dopo il salvataggio compare subito la schermata AZIONE; si torna allo studio con il pulsante
+    $("txtGrazie").textContent = "Podcast salvato · Grazie squadra «" + squadra + "»!";
     vai("sSalvato");
+    $("sSalvato").scrollTop = 0;
     coriandoli();
-    let s = 10; $("txtRitorno").textContent = s;
-    clearInterval(ritornoInt);
-    ritornoInt = setInterval(() => { s--; $("txtRitorno").textContent = s; if (s <= 0) nuovaSessione(); }, 1000);
   }
   function nuovaSessione() {
     clearInterval(ritornoInt);
